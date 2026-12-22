@@ -443,8 +443,9 @@
     addEvent('No-Parking ROI reset to default polygon.', 'info');
   });
 
-  canvas.addEventListener('click', e => {
+  canvas.addEventListener('pointerdown', e => {
     if (!isDrawingROI) return;
+    e.preventDefault();
     const rect = canvas.getBoundingClientRect();
     const scaleX = W / rect.width;
     const scaleY = H / rect.height;

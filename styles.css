@@ -891,3 +891,195 @@ input[type="range"] {
 .clip-link:hover {
   text-decoration: underline;
 }
+
+/* =========================================================
+   Responsive Design: Laptop / Tablet / Phone
+   ========================================================= */
+
+/* Laptop / Small Desktop */
+@media (max-width: 1200px) {
+  .container {
+    padding: 16px 18px 32px;
+  }
+  .monitor-grid {
+    grid-template-columns: 1fr 300px;
+    gap: 14px;
+  }
+}
+
+/* Tablet (portrait & landscape) */
+@media (max-width: 1080px) {
+  .monitor-grid {
+    grid-template-columns: 1fr;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .topbar {
+    padding: 10px 16px;
+    gap: 10px;
+  }
+  .nav-tabs {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-tab {
+    flex: 1 0 auto;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .arch-flow {
+    padding: 24px 16px;
+  }
+  .arch-detail {
+    margin: 0 16px;
+  }
+}
+
+/* Tablet Portrait / Large Phone */
+@media (max-width: 768px) {
+  .container {
+    padding: 12px 12px 28px;
+  }
+  .card-header {
+    padding: 11px 12px;
+    gap: 10px;
+  }
+  .cam-title {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .source-switcher {
+    flex: 1 1 auto;
+    min-width: 220px;
+  }
+  .src-btn {
+    flex: 1;
+    text-align: center;
+    padding: 7px 8px;
+    font-size: 0.74rem;
+  }
+  .controls-inline {
+    width: 100%;
+    gap: 6px;
+  }
+  .controls-inline .btn {
+    flex: 1 1 auto;
+    text-align: center;
+    min-height: 36px;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .kpi-card {
+    padding: 12px;
+  }
+  .kpi-value {
+    font-size: 1.32rem;
+  }
+  .canvas-footer {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .toggles {
+    gap: 10px;
+  }
+  .toggle {
+    font-size: 0.72rem;
+  }
+  .hero-info {
+    padding: 20px 16px;
+  }
+  .hero-info h2 {
+    font-size: 1.25rem;
+  }
+  .arch-flow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 18px 16px;
+  }
+  .arch-node {
+    min-width: 0;
+    width: 100%;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 13px 14px;
+  }
+  .arch-arrow {
+    width: 2px;
+    height: 22px;
+    margin: 0 auto;
+  }
+  .arch-arrow::after {
+    top: -40%;
+    left: 0;
+    width: 100%;
+    height: 40%;
+    background: linear-gradient(180deg, transparent, var(--cyan), transparent);
+    animation: flowPacketV 1.5s linear infinite;
+  }
+  @keyframes flowPacketV {
+    to { top: 110%; }
+  }
+}
+
+/* Phone */
+@media (max-width: 480px) {
+  .topbar {
+    padding: 10px 12px;
+  }
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .brand h1 {
+    font-size: 0.96rem;
+  }
+  .subtitle {
+    display: none;
+  }
+  .status-pill {
+    padding: 4px 9px;
+    font-size: 0.64rem;
+  }
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .nav-tab {
+    padding: 7px 11px;
+    font-size: 0.76rem;
+  }
+  .toast-stack {
+    top: 8px;
+    right: 8px;
+    left: 8px;
+    max-width: none;
+  }
+  .toast {
+    padding: 8px 10px;
+    font-size: 0.72rem;
+  }
+  .data-table th,
+  .data-table td {
+    padding: 9px 10px;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+  .model-overlay p {
+    font-size: 0.8rem;
+    text-align: center;
+    padding: 0 16px;
+  }
+}
