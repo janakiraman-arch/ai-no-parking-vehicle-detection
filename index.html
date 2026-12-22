@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Based No Parking Vehicle Detection | Live Simulation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <h1>NoPark <span class="accent">AI</span></h1>
+        <p class="subtitle">AI-Based No Parking Vehicle Detection &bull; Software Simulation</p>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="monitor" role="tab" aria-selected="true">Live Monitor</button>
+      <button class="nav-tab" data-tab="architecture" role="tab" aria-selected="false">Architecture</button>
+      <button class="nav-tab" data-tab="analytics" role="tab" aria-selected="false">Logs &amp; Analytics</button>
+      <button class="nav-tab" data-tab="about" role="tab" aria-selected="false">Project Info</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <span class="status-pill" id="liveBadge">
+        <span class="pulse-dot"></span>
+        <span>SIM LIVE</span>
+      </span>
+      <button class="icon-btn" id="soundToggle" title="Toggle Alarm Audio">
+        <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <svg id="soundIconOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: LIVE MONITOR -->
+    <section id="tab-monitor" class="tab-panel active">
+      <div class="monitor-grid">
+        <!-- Main CCTV Canvas Card -->
+        <div class="card canvas-card">
+          <div class="card-header">
+            <div class="cam-title">
+              <span class="rec-indicator" id="recIndicator">
+                <span class="rec-dot"></span>
+                <span id="recText">STANDBY</span>
+              </span>
+              <span class="cam-name">CAM-01 &bull; Main Campus Gate &amp; No-Parking Zone</span>
+            </div>
+            <div class="controls-inline">
+              <button class="btn btn-sm" id="playPauseBtn">Pause</button>
+              <button class="btn btn-sm btn-primary" id="spawnViolatorBtn">+ Park Violator</button>
+              <button class="btn btn-sm" id="lightingBtn" title="Simulate sudden lighting change">Lighting Flash</button>
+              <button class="btn btn-sm btn-ghost" id="clearViolatorsBtn">Clear Zone</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="simCanvas" width="960" height="540"></canvas>
+            <!-- Recording Progress Bar -->
+            <div class="rec-bar hidden" id="recBar">
+              <div class="rec-bar-fill" id="recBarFill"></div>
+            </div>
+            <!-- Toast Notifications (WhatsApp / Alarm) -->
+            <div class="toast-stack" id="toastStack"></div>
+          </div>
+
+          <div class="canvas-footer">
+            <div class="toggles">
+              <label class="toggle"><input type="checkbox" id="toggleBoxes" checked /><span>YOLO Bounding Boxes</span></label>
+              <label class="toggle"><input type="checkbox" id="toggleROI" checked /><span>Polygon ROI</span></label>
+              <label class="toggle"><input type="checkbox" id="toggleMotion" /><span>Frame-Diff Heatmap</span></label>
+              <label class="toggle"><input type="checkbox" id="toggleHUD" checked /><span>CCTV HUD</span></label>
+            </div>
+            <div class="mono-dim" id="frameStats">FPS: 60 &bull; Frame #0000</div>
+          </div>
+        </div>
+
+        <!-- Right HUD Sidebar -->
+        <aside class="sidebar">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Active Vehicles</div>
+              <div class="kpi-value" id="kpiActive">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Inside ROI</div>
+              <div class="kpi-value amber" id="kpiInZone">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Violations</div>
+              <div class="kpi-value crimson" id="kpiViolations">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Avg Confidence</div>
+              <div class="kpi-value cyan" id="kpiConfidence">96%</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Detection Parameters</h2>
+            </div>
+            <div class="param-body">
+              <div class="param-row">
+                <span>Dwell Threshold</span>
+                <strong class="mono accent" id="thresholdVal">5.0s</strong>
+              </div>
+              <input type="range" id="thresholdSlider" min="2" max="12" step="0.5" value="5" />
+              <div class="param-note">
+                Vehicles remaining stationary inside the red polygon ROI longer than the threshold trigger an audio alarm, 10s MP4 clip recording, and WhatsApp alert.
+              </div>
+            </div>
+          </div>
+
+          <div class="card feed-card">
+            <div class="card-header">
+              <h2>Live Event Feed</h2>
+              <span class="badge">REAL-TIME</span>
+            </div>
+            <ul class="event-feed" id="eventFeed">
+              <li class="event-item info">
+                <span class="ev-time">00:00:00</span>
+                <span class="ev-msg">System initialized. Monitoring CAM-01 ROI zone.</span>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: WORKFLOW ARCHITECTURE -->
+    <section id="tab-architecture" class="tab-panel">
+      <div class="card arch-card">
+        <div class="card-header">
+          <div>
+            <h2>Workflow Architecture Pipeline</h2>
+            <p class="muted">Interactive software-only data flow &mdash; click any stage to inspect</p>
+          </div>
+          <span class="badge badge-cyan">ANIMATED FLOW</span>
+        </div>
+
+        <div class="arch-flow" id="archFlow">
+          <div class="arch-node active" data-stage="camera">
+            <div class="node-step">01</div>
+            <div class="node-title">Video Input Stream</div>
+            <div class="node-sub">Live CCTV / Simulated Feed</div>
+          </div>
+          <div class="arch-arrow"></div>
+          <div class="arch-node" data-stage="preprocess">
+            <div class="node-step">02</div>
+            <div class="node-title">Pre-Processing</div>
+            <div class="node-sub">Resize, Grayscale, Blur</div>
+          </div>
+          <div class="arch-arrow"></div>
+          <div class="arch-node" data-stage="motion">
+            <div class="node-step">03</div>
+            <div class="node-title">Motion &amp; BG Subtraction</div>
+            <div class="node-sub">Frame Differencing</div>
+          </div>
+          <div class="arch-arrow"></div>
+          <div class="arch-node" data-stage="yolo">
+            <div class="node-step">04</div>
+            <div class="node-title">Object Classification</div>
+            <div class="node-sub">YOLOv8 / OpenCV DNN</div>
+          </div>
+          <div class="arch-arrow"></div>
+          <div class="arch-node" data-stage="roi">
+            <div class="node-step">05</div>
+            <div class="node-title">No-Parking ROI Checker</div>
+            <div class="node-sub">Polygon &amp; Dwell Timer</div>
+          </div>
+          <div class="arch-arrow"></div>
+          <div class="arch-node alert-node" data-stage="alert">
+            <div class="node-step">06</div>
+            <div class="node-title">Alerts &amp; Storage</div>
+            <div class="node-sub">Alarm, 10s MP4, WhatsApp</div>
+          </div>
+        </div>
+
+        <div class="arch-detail" id="archDetail">
+          <h3 id="detailTitle">01. Video Input Stream</h3>
+          <p id="detailDesc">Captures real-time frames from a designated area. In this pure-software deployment, an interactive HTML5 Canvas engine synthesizes campus traffic, lighting changes, and parking behavior at 60 FPS with zero hardware required.</p>
+          <div class="detail-tags" id="detailTags">
+            <span class="tag">OpenCV VideoCapture</span>
+            <span class="tag">60 FPS Simulation</span>
+            <span class="tag">No Hardware Required</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ANALYTICS & LOGS -->
+    <section id="tab-analytics" class="tab-panel">
+      <div class="analytics-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2>Violations by Vehicle Type</h2>
+            <span class="badge">LIVE DATA</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartCanvas" width="600" height="240"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Violation Log Table</h2>
+            <button class="btn btn-sm btn-primary" id="exportCsvBtn">Export CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Track ID</th>
+                  <th>Type</th>
+                  <th>Confidence</th>
+                  <th>Dwell</th>
+                  <th>Clip</th>
+                  <th>Alert</th>
+                </tr>
+              </thead>
+              <tbody id="logTableBody">
+                <tr class="empty-row">
+                  <td colspan="7">No violations logged yet. Click "+ Park Violator" on Live Monitor or wait for a vehicle to park.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROJECT INFO -->
+    <section id="tab-about" class="tab-panel">
+      <div class="about-grid">
+        <div class="card hero-info">
+          <div class="cert-badge">&#10003; Presented at ICECMSN 2026 &bull; IEEE</div>
+          <h2>AI-Based No Parking Vehicle Detection</h2>
+          <p class="lead">
+            An automated campus surveillance and no-parking enforcement system designed using computer vision, polygon-based ROI monitoring, dwell-time validation, audio alarms, 10-second clip logging, and instant WhatsApp notifications.
+          </p>
+          <div class="meta-cards">
+            <div class="meta-box">
+              <span class="meta-label">Submitted By</span>
+              <strong>Mathumitha .K</strong>
+              <span class="muted">Reg No: 145510022 &bull; MCA</span>
+            </div>
+            <div class="meta-box">
+              <span class="meta-label">Guided By</span>
+              <strong>Dr. Tamilselvi P</strong>
+              <span class="muted">Internal Guide &bull; Dec 2026</span>
+            </div>
+            <div class="meta-box">
+              <span class="meta-label">Institution</span>
+              <strong>Sathyabama Institute</strong>
+              <span class="muted">Science &amp; Technology, Dept. of Computer Applications</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Literature Review</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Author &amp; Year</th>
+                  <th>Title</th>
+                  <th>Technique</th>
+                  <th>Limitation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Xinggan Peng, 2022</td>
+                  <td>Real-Time Illegal Parking Detection Algorithm in Urban Environments</td>
+                  <td>Deep Learning &amp; Voting-Based Algorithm</td>
+                  <td>Focuses mainly on in-vehicle camera detection</td>
+                </tr>
+                <tr>
+                  <td>Rajyalakshmi &amp; Lakshmanna, 2024</td>
+                  <td>SentinelGuard Pro: Deploying Cutting-Edge FusionNet</td>
+                  <td>YOLOv8, FusionNet &amp; LPR</td>
+                  <td>Requires extra LPR processing components</td>
+                </tr>
+                <tr>
+                  <td>Khushi Agrawal, 2025</td>
+                  <td>Computer Vision and Deep Learning Based Approach for Illegal Parking</td>
+                  <td>YOLO, Polygon ROI &amp; Vehicle Tracking</td>
+                  <td>Depends on camera coverage &amp; ROI config</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
