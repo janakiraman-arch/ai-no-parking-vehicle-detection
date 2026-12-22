@@ -8,6 +8,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <!-- TensorFlow.js & COCO-SSD for Real-Time Browser AI Vehicle Detection -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
@@ -68,18 +71,31 @@
                 <span class="rec-dot"></span>
                 <span id="recText">STANDBY</span>
               </span>
-              <span class="cam-name">CAM-01 &bull; Main Campus Gate &amp; No-Parking Zone</span>
+              <div class="source-switcher" role="group" aria-label="Video Source">
+                <button class="src-btn active" data-source="sim" id="srcSimBtn">Simulation</button>
+                <button class="src-btn" data-source="webcam" id="srcWebcamBtn">Live Webcam</button>
+                <button class="src-btn" data-source="video" id="srcVideoBtn">Upload Video</button>
+                <input type="file" id="videoFileInput" accept="video/*" class="hidden" />
+              </div>
+              <span class="ai-pill hidden" id="aiModelStatus">AI: Loading...</span>
             </div>
             <div class="controls-inline">
               <button class="btn btn-sm" id="playPauseBtn">Pause</button>
               <button class="btn btn-sm btn-primary" id="spawnViolatorBtn">+ Park Violator</button>
               <button class="btn btn-sm" id="lightingBtn" title="Simulate sudden lighting change">Lighting Flash</button>
+              <button class="btn btn-sm hidden" id="drawRoiBtn" title="Click 4 corners on video to draw custom No-Parking ROI">Draw ROI</button>
+              <button class="btn btn-sm hidden" id="resetRoiBtn">Reset ROI</button>
               <button class="btn btn-sm btn-ghost" id="clearViolatorsBtn">Clear Zone</button>
             </div>
           </div>
 
           <div class="canvas-wrap" id="canvasWrap">
             <canvas id="simCanvas" width="960" height="540"></canvas>
+            <video id="realVideo" playsinline muted class="hidden"></video>
+            <div class="model-overlay hidden" id="modelOverlay">
+              <div class="spinner"></div>
+              <p id="modelOverlayText">Loading TensorFlow.js COCO-SSD AI model...</p>
+            </div>
             <!-- Recording Progress Bar -->
             <div class="rec-bar hidden" id="recBar">
               <div class="rec-bar-fill" id="recBarFill"></div>
